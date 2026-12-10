@@ -6,6 +6,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
+use serde_json::Value;
 
 use crate::config::Config;
 use crate::paths::RiasPaths;
@@ -269,6 +270,9 @@ impl Nix {
             .arg("--option")
             .arg("substitute")
             .arg(if offline { "false" } else { "true" })
+            .arg("--option")
+            .arg("http-connections")
+            .arg("64")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::inherit());
@@ -324,6 +328,43 @@ impl Nix {
             );
         }
         Ok(())
+    }
+
+    /// Ask the binary cache for the closure size of the given output paths.
+    /// This is a preview for the install plan; failure is not fatal.
+    pub fn closure_size(&self, paths: &[String]) -> Result<Option<u64>> {
+        if paths.is_empty() {
+            return Ok(None);
+        }
+        let output = Command::new(&self.nix)
+            .arg("--extra-experimental-features")
+            .arg("nix-command")
+            .arg("path-info")
+            .arg("--store")
+            .arg("https://cache.nixos.org")
+            .arg("--json")
+            .arg("--closure-size")
+            .args(paths)
+            .output()
+            .context("querying closure size")?;
+        if !output.status.success() {
+            return Ok(None);
+        }
+        let value: Value = serde_json::from_slice(&output.stdout)?;
+        let total = value
+            .as_object()
+            .map(|packages| {
+                packages
+                    .values()
+                    .filter_map(|package| package.get("closureSize").and_then(Value::as_u64))
+                    .sum()
+            })
+            .unwrap_or(0);
+        if total == 0 {
+            Ok(None)
+        } else {
+            Ok(Some(total))
+        }
     }
 
     /// Run the Nix garbage collector. With `print_dead`, only list the paths

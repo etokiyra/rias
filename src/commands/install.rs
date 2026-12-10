@@ -157,6 +157,20 @@ pub fn run(
             ]);
         }
         ui::print_table(&table);
+        if !offline {
+            let store_paths: Vec<String> = planned
+                .iter()
+                .map(|plan| plan.installed.store_path.clone())
+                .collect();
+            if let Ok(Some(bytes)) = nix.closure_size(&store_paths) {
+                if bytes >= 100 * 1024 * 1024 {
+                    ui::info(&format!(
+                        "runtime closure: ~{} including dependencies",
+                        ui::human_size(bytes as i64)
+                    ));
+                }
+            }
+        }
     }
 
     let current_by_attr: BTreeMap<&str, &InstalledPackage> = current
