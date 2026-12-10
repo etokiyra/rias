@@ -15,6 +15,9 @@ Implementation status:
   install/remove/list/files/owns, GC roots.
 - M3 done: upgrades with per-package channel tracking, `--prefer-unstable`,
   history, rollback, clean/orphans/autoremove, `run`.
+- Distribution started: repository github.com/etokiyra/rias, v0.1.0 release
+  with static musl and gnu assets, one-line installers at
+  kiyra.dev/rias/install.sh and kaworilinux.org/rias/install.sh.
 - Next: M4, the native narinfo/NAR store client and faster parallel fetch.
 
 ## 1. What rias is
