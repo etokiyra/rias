@@ -124,6 +124,13 @@ enum Command {
         priority: u8,
     },
 
+    /// Download package closures without installing them.
+    #[command(alias = "warm", alias = "download")]
+    Prefetch {
+        #[arg(required = true)]
+        packages: Vec<String>,
+    },
+
     /// Remove packages from the environment.
     #[command(alias = "uninstall", alias = "rm", alias = "r")]
     Remove {
@@ -246,6 +253,7 @@ impl Command {
             Command::Info { .. } => "info",
             Command::List => "list",
             Command::Install { .. } => "install",
+            Command::Prefetch { .. } => "prefetch",
             Command::Remove { .. } => "remove",
             Command::Sync { .. } => "sync",
             Command::Update { .. } => "update",
@@ -376,6 +384,24 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     allow_broken || config.store.allow_broken,
                     allow_insecure || config.store.allow_insecure,
                     priority,
+                    cli.dry_run,
+                    cli.offline,
+                    cli.json,
+                    cli.channel.as_deref(),
+                ),
+                Command::Prefetch { packages } => commands::install::run(
+                    &config,
+                    &paths,
+                    &packages,
+                    true,
+                    false,
+                    false,
+                    true,
+                    false,
+                    config.store.allow_unfree,
+                    config.store.allow_broken,
+                    config.store.allow_insecure,
+                    5,
                     cli.dry_run,
                     cli.offline,
                     cli.json,

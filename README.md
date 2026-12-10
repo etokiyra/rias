@@ -97,6 +97,7 @@ rias sync [--channel NAME] [--force] [--dry-run] [--offline]
 rias search <term...> [--limit N] [--all] [--json]
 rias info <package> [--json]
 rias install <pkg...> [--download-only] [--reinstall] [--build] [--dry-run]
+rias prefetch <pkg...>        download closures without installing
 rias remove <pkg...> [--yes] [--dry-run]
 rias list [--json]
 rias upgrade [pkg...] [--prefer-unstable] [--prune] [--download-only]
@@ -144,6 +145,11 @@ package on its channel unless `--prefer-unstable` is given.
   `rias clean` cannot remove the environment you are using.
 - Source builds are off by default. A cache miss is a clear error; `--build`
   opts into compiling through Nix.
+- `rias prefetch <pkg...>` downloads a package's full closure now without
+  touching the environment or the current generation. It creates a GC root for
+  the downloaded paths, so a later `rias install` is instant. `rias setup` does
+  not prefetch arbitrary packages; add a prefetch step for the packages you know
+  you will use.
 
 Measured on the development machine (Artix, x86_64, release build):
 

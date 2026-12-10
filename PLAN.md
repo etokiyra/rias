@@ -452,6 +452,7 @@ rias info <package>            package details (primary, then fallback)
 rias list                      installed packages
 rias install <pkg...>          resolve, fetch, link
 rias install --download-only   only fetch into the store
+rias prefetch <pkg...>         download closures without installing
 rias remove <pkg...>           remove packages from the environment
 rias sync                      download channels + rebuild indexes
 rias update                    sync, then upgrade

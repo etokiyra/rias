@@ -146,7 +146,11 @@ pub fn run(
 
     if !json {
         ui::header();
-        ui::section("install plan");
+        ui::section(if download_only {
+            "prefetch plan"
+        } else {
+            "install plan"
+        });
         let mut table = ui::new_table(&["Package", "Version", "Channel", "Reason"]);
         for plan in &planned {
             table.add_row(vec![
